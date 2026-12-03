@@ -9,12 +9,14 @@ import {
   setupIonicReact,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { ellipse, square, triangle } from 'ionicons/icons';
+import { ellipse, square, triangle, homeOutline, cardOutline, barChartOutline } from 'ionicons/icons';
 import { Navigate, Route } from 'react-router-dom';
 
-import Tab1 from './pages/Tab1';
-import Tab2 from './pages/Tab2';
-import Tab3 from './pages/Tab3';
+import Inicio from './pages/Inicio';
+import Movimientos from './pages/Movimientos';
+import Presupuesto from './pages/Presupuesto';
+import DetalleTransaccion from './pages/DetalleTransaccion';
+import Menu from './components/Menu';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -41,7 +43,7 @@ import '@ionic/react/css/display.css';
 
 /* import '@ionic/react/css/palettes/dark.always.css'; */
 /* import '@ionic/react/css/palettes/dark.class.css'; */
-import '@ionic/react/css/palettes/dark.system.css';
+// import '@ionic/react/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
@@ -51,25 +53,27 @@ setupIonicReact();
 const App: React.FC = () => (
   <IonApp>
     <IonReactRouter>
+      <Menu/>
       <IonTabs>
-        <IonRouterOutlet>
-          <Route path="/tab1" element={<Tab1 />} />
-          <Route path="/tab2" element={<Tab2 />} />
-          <Route path="/tab3" element={<Tab3 />} />
-          <Route path="/" element={<Navigate to="/tab1" replace />} />
+        <IonRouterOutlet id="main">
+          <Route path="/inicio" element={<Inicio />} />
+          <Route path="/movimientos" element={<Movimientos />} />
+          <Route path="/presupuesto" element={<Presupuesto />} />
+          <Route path="/detalle-transaccion" element={<DetalleTransaccion />} />
+          <Route path="/" element={<Navigate to="/inicio" replace />} />
         </IonRouterOutlet>
         <IonTabBar slot="bottom">
-          <IonTabButton tab="tab1" href="/tab1">
-            <IonIcon aria-hidden="true" icon={triangle} />
-            <IonLabel>Tab 1</IonLabel>
+          <IonTabButton tab="inicio" href="/inicio">
+            <IonIcon aria-hidden="true" icon={homeOutline} />
+            <IonLabel>Inicio</IonLabel>
           </IonTabButton>
-          <IonTabButton tab="tab2" href="/tab2">
-            <IonIcon aria-hidden="true" icon={ellipse} />
-            <IonLabel>Tab 2</IonLabel>
+          <IonTabButton tab="movimientos" href="/movimientos">
+            <IonIcon aria-hidden="true" icon={cardOutline} />
+            <IonLabel>Movimientos</IonLabel>
           </IonTabButton>
-          <IonTabButton tab="tab3" href="/tab3">
-            <IonIcon aria-hidden="true" icon={square} />
-            <IonLabel>Tab 3</IonLabel>
+          <IonTabButton tab="presupuesto" href="/presupuesto">
+            <IonIcon aria-hidden="true" icon={barChartOutline} />
+            <IonLabel>Presupuesto</IonLabel>
           </IonTabButton>
         </IonTabBar>
       </IonTabs>

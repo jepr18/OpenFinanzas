@@ -1,0 +1,113 @@
+.logo-mark {
+    color: #fff;
+    background: linear-gradient(145deg, #156fbc, #08a98b);
+    border-radius: 11px;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+}
+
+.header-section {
+    display: flex;
+    align-items: center;
+}
+
+.logo-mark-outline {
+    margin-left: 10px;
+}
+
+.balance-card {
+    background: linear-gradient(145deg, #156fbc, #08a98b);
+    color: #fff;
+}
+
+.balance-principal {
+    font-size: 2rem;
+    padding-left: 10px;
+}
+
+.balance-header {
+    display: inline-flex;
+    justify-content: space-between;
+    color: #fff;
+}
+
+.columna {
+    display: inline-flex;
+    align-items: center;
+    justify-items: center;
+}
+
+.columna-icono {
+    padding-right: 5px;
+}
+
+.columna-ingresos-gastos {
+    --align-items: center;
+}
+
+.botones-inicio {
+    flex-direction: column;
+    justify-content: center;
+    justify-items: center;
+    align-items: center;
+    align-content: center;
+}
+
+.boton-inicio ion-button {
+    --background: transparent;
+    --color: #078c7c;
+}
+
+.boton-texto {
+    font-size: 0.7rem;
+}
+
+.actividad-reciente-header {
+    --align-items: center;
+    display: flex;
+}
+
+.actividad-reciente-titulo {
+    display: flex;
+    flex-direction: column;
+}
+
+.actividad-reciente-titulo h3 {
+    margin-bottom: 0;
+}
+
+.actividad-reciente-titulo p {
+    margin-top: 0;
+    font-size: 0.8rem;
+}
+
+.actividad-reciente-boton {
+    display: flex;
+    justify-content: end;
+}
+
+.actividad-reciente-boton ion-button {
+    --background: transparent;
+    --color: #078c7c;
+    font-weight: bold;
+}
+
+.actividad-reciente-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-column: 1;
+}
+
+ion-list {
+    width: 100%;
+}
+
+ion-item ion-icon {
+    padding-right: 0.5rem;
+    color: #078c7c;
+}
+
+ion-menu-button {
+    
+}

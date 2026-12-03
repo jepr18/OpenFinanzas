@@ -1,0 +1,42 @@
+.logo-mark {
+    color: #fff;
+    background: linear-gradient(145deg, #156fbc, #08a98b);
+    border-radius: 11px;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+}
+
+.header-section {
+    display: flex;
+    align-items: center;
+}
+
+.logo-mark-outline {
+    margin-left: 10px;
+}
+
+.tab-card {
+    background: #173e45;
+}
+
+.tab-card-header {
+    color: #fff;
+    font-size: 0.8rem;
+}
+
+.tab-card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tab-card-content ion-text {
+    color: #fff;
+    font-size: 1.8rem;
+}
+
+.tab-card-content ion-icon {
+    --size: 2rem;
+    border-color: #fff;
+}

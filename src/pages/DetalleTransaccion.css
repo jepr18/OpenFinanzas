@@ -1,0 +1,52 @@
+.icono-transaccion {
+    margin: 1.5rem 0 1.5rem 0;
+    align-content: center;
+    display: flex;
+    width: 100%;
+    font-size: 50px;
+    color: #df6655;
+}
+
+.precio-transaccion {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.estado-transaccion {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+ion-buttons {
+    display: flex;
+    flex-direction: column;
+}
+
+.boton-editar {
+    align-content: center;
+    color: #088f7e;
+    padding: 0.5rem;
+}
+
+.boton-editar ion-icon {
+    padding-right: 0.5rem;
+}
+
+.boton-eliminar {
+    align-content: center;
+    color: rgb(149, 0, 0);
+    padding: 0.5rem;
+}
+
+.boton-eliminar ion-icon {
+    padding-right: 0.5rem;
+}
+
+ion-item ion-label {
+    font-weight: bold;
+}

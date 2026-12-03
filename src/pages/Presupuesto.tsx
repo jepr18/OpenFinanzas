@@ -1,26 +1,58 @@
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
+import {
+  createGesture,
+  Gesture,
+  IonCard,
+  IonCardContent,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonImg,
+  IonItem,
+  IonMenuButton,
+  IonPage,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/react';
+import './Presupuesto.css';
+import { useEffect, useRef, useState } from 'react';
+import ZoomableImage from '../components/ZoomableImage';
 
-import ExploreContainer from '../components/ExploreContainer';
-import './Tab3.css';
-
-const Tab3: React.FC = () => {
+const Presupuesto: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar>
-          <IonTitle>Tab 3</IonTitle>
+        <IonToolbar className="header-toolbar">
+          <section className="header-section">
+            <div className="logo-mark-outline">
+              <IonIcon className="logo-mark">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 17 6-6 4 4 8-8"></path>
+                  <path d="M15 7h6v6"></path>
+                </svg>
+              </IonIcon>
+            </div>
+            <div className="header-title-outline">
+              <IonTitle className="header-title">OpenFinanzas</IonTitle>
+            </div>
+            <IonMenuButton></IonMenuButton>
+          </section>
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-        <IonHeader collapse="condense">
-          <IonToolbar>
-            <IonTitle size="large">Tab 3</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-        <ExploreContainer name="Tab 3 page" />
+        <ZoomableImage src="/assets/imagen-prueba.jpg" alt="Prueba foto" />
       </IonContent>
     </IonPage>
   );
 };
 
-export default Tab3;
+export default Presupuesto;
