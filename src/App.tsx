@@ -1,16 +1,20 @@
 import {
   IonApp,
+  IonContent,
   IonIcon,
   IonLabel,
   IonRouterOutlet,
+  IonSpinner,
   IonTabBar,
   IonTabButton,
   IonTabs,
   setupIonicReact,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { ellipse, square, triangle, homeOutline, cardOutline, barChartOutline } from 'ionicons/icons';
+import { homeOutline, cardOutline, barChartOutline } from 'ionicons/icons';
 import { Navigate, Route } from 'react-router-dom';
+import { usarSqlDatabase } from './hooks/usarSqlDatabase';
+import { DatabaseProvider } from './context/DatabaseContext';
 
 import Inicio from './pages/Inicio';
 import Movimientos from './pages/Movimientos';
@@ -50,35 +54,63 @@ import './theme/variables.css';
 
 setupIonicReact();
 
-const App: React.FC = () => (
-  <IonApp>
-    <IonReactRouter>
-      <Menu/>
-      <IonTabs>
-        <IonRouterOutlet id="main">
-          <Route path="/inicio" element={<Inicio />} />
-          <Route path="/movimientos" element={<Movimientos />} />
-          <Route path="/presupuesto" element={<Presupuesto />} />
-          <Route path="/detalle-transaccion" element={<DetalleTransaccion />} />
-          <Route path="/" element={<Navigate to="/inicio" replace />} />
-        </IonRouterOutlet>
-        <IonTabBar slot="bottom">
-          <IonTabButton tab="inicio" href="/inicio">
-            <IonIcon aria-hidden="true" icon={homeOutline} />
-            <IonLabel>Inicio</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="movimientos" href="/movimientos">
-            <IonIcon aria-hidden="true" icon={cardOutline} />
-            <IonLabel>Movimientos</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="presupuesto" href="/presupuesto">
-            <IonIcon aria-hidden="true" icon={barChartOutline} />
-            <IonLabel>Presupuesto</IonLabel>
-          </IonTabButton>
-        </IonTabBar>
-      </IonTabs>
-    </IonReactRouter>
-  </IonApp>
-);
+const App: React.FC = () => {
+  const { db, isLoading, error } = usarSqlDatabase();
+
+  if (isLoading) {
+    return (
+      <IonApp>
+        <IonContent className="ion-padding">
+          <IonSpinner />
+          <p>Initializing database...</p>
+        </IonContent>
+      </IonApp>
+    );
+  }
+
+  if (error || !db) {
+    return (
+      <IonApp>
+        <IonContent className="ion-padding">
+          <p>Database error: {error}</p>
+        </IonContent>
+      </IonApp>
+    );
+  }
+
+  return (
+    <IonApp>
+      {/* Makes the database, sync and change notifications available to every page */}
+      <DatabaseProvider db={db}>
+        <IonReactRouter>
+          <Menu />
+          <IonTabs>
+            <IonRouterOutlet id="main">
+              <Route path="/inicio" element={<Inicio />} />
+              <Route path="/movimientos" element={<Movimientos />} />
+              <Route path="/presupuesto" element={<Presupuesto />} />
+              <Route path="/detalle-transaccion/:id" element={<DetalleTransaccion />} />
+              <Route path="/" element={<Navigate to="/inicio" replace />} />
+            </IonRouterOutlet>
+            <IonTabBar slot="bottom">
+              <IonTabButton tab="inicio" href="/inicio">
+                <IonIcon aria-hidden="true" icon={homeOutline} />
+                <IonLabel>Inicio</IonLabel>
+              </IonTabButton>
+              <IonTabButton tab="movimientos" href="/movimientos">
+                <IonIcon aria-hidden="true" icon={cardOutline} />
+                <IonLabel>Movimientos</IonLabel>
+              </IonTabButton>
+              <IonTabButton tab="presupuesto" href="/presupuesto">
+                <IonIcon aria-hidden="true" icon={barChartOutline} />
+                <IonLabel>Presupuesto</IonLabel>
+              </IonTabButton>
+            </IonTabBar>
+          </IonTabs>
+        </IonReactRouter>
+      </DatabaseProvider>
+    </IonApp>
+  );
+};
 
 export default App;

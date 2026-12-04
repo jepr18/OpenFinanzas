@@ -9,10 +9,6 @@ import {
   IonCardHeader,
   IonCardContent,
   IonText,
-  IonRow,
-  IonCol,
-  IonGrid,
-  IonButton,
   IonList,
   IonItem,
   IonLabel,
@@ -28,56 +24,97 @@ import {
   IonItemOptions,
   IonItemOption,
   IonMenuButton,
+  IonSpinner,
 } from '@ionic/react';
-import {
-  eyeOutline,
-  arrowUp,
-  arrowDown,
-  addOutline,
-  removeOutline,
-  statsChartOutline,
-  walletOutline,
-  cartOutline,
-  cashOutline,
-  homeOutline,
-  barChartOutline,
-  globeOutline,
-  add,
-} from 'ionicons/icons';
+import { barChartOutline, add } from 'ionicons/icons';
 import { useRef, useState } from 'react';
-import ExploreContainer from '../components/ExploreContainer';
 import './Movimientos.css';
+import { useConsultaLocal, useDatabase } from '../context/DatabaseContext';
+import {
+  eliminarTransaccion,
+  obtenerResumen,
+  obtenerTransacciones,
+  TipoTransaccion,
+  Transaccion,
+} from '../services/servicioTransacciones';
+import { usarFormularioTransaccion } from '../hooks/usarFormularioTransaccion';
+import {
+  esHoy,
+  formatearBalance,
+  formatearMonto,
+  formatearMontoConSigno,
+  iconoTransaccion,
+  nombreMes,
+  rangoMesActual,
+} from '../utils/formato';
+
+type Pestana = 'todos' | 'ingresos' | 'gastos';
+
+const TIPO_POR_PESTANA: Record<Pestana, TipoTransaccion | undefined> = {
+  todos: undefined,
+  ingresos: 'ingreso',
+  gastos: 'gasto',
+};
 
 const Movimientos: React.FC = () => {
-  const [tabBarMovimientos, setTabBarMovimientos] = useState('todos');
+  const [tabBarMovimientos, setTabBarMovimientos] = useState<Pestana>('todos');
   const router = useIonRouter();
+  const { db, notificarCambio } = useDatabase();
+  const { abrir: abrirFormulario } = usarFormularioTransaccion();
 
   const [menuAccion] = useIonActionSheet();
   const timerLongPress = useRef<ReturnType<typeof setTimeout> | null>(null);
-  
 
-  const empezarLongPress = () => {
+  const tipo = TIPO_POR_PESTANA[tabBarMovimientos];
+
+  const { datos: transacciones, cargando } = useConsultaLocal(
+    (conexion) => obtenerTransacciones(conexion, { tipo }),
+    [] as Transaccion[],
+    [tipo]
+  );
+  const { datos: resumenMes } = useConsultaLocal(
+    (conexion) => obtenerResumen(conexion, rangoMesActual()),
+    { ingresos: 0, gastos: 0, balance: 0 }
+  );
+
+  const deHoy = transacciones.filter((t) => esHoy(t.fecha));
+  const anteriores = transacciones.filter((t) => !esHoy(t.fecha));
+
+  const mes = nombreMes();
+  const tarjeta = {
+    todos: { titulo: `Balance de ${mes}`, valor: formatearBalance(resumenMes.balance) },
+    ingresos: { titulo: `Ingresos de ${mes}`, valor: `+${formatearMonto(resumenMes.ingresos)}` },
+    gastos: { titulo: `Gastos de ${mes}`, valor: `-${formatearMonto(resumenMes.gastos)}` },
+  }[tabBarMovimientos];
+
+  const eliminar = async (id: string) => {
+    await eliminarTransaccion(db, id);
+    notificarCambio();
+  };
+
+  const empezarLongPress = (t: Transaccion) => {
     timerLongPress.current = setTimeout(() => {
       menuAccion({
         header: '¿Qué desea realizar con esta entrada?',
         buttons: [
           {
             text: 'Ver detalles',
-            handler: () => router.push('/detalle-transaccion'),
+            handler: () => router.push(`/detalle-transaccion/${t.id}`),
           },
           {
             text: 'Editar',
-            handler: () => console.log('Editar ha sido presionado.'),
+            handler: () => abrirFormulario(t.tipo, t),
           },
           {
             text: 'Eliminar',
             role: 'destructive',
-            handler: () => console.log('Eliminar ha sido presionado.'),
+            handler: () => {
+              void eliminar(t.id);
+            },
           },
           {
             text: 'Cancelar',
             role: 'cancel',
-            handler: () => console.log('Cancelar ha sido presionado.'),
           },
         ],
       });
@@ -90,6 +127,28 @@ const Movimientos: React.FC = () => {
       timerLongPress.current = null;
     }
   };
+
+  const renderItem = (t: Transaccion) => (
+    <IonItemSliding key={t.id}>
+      <IonItem
+        className="item-long-press"
+        onPointerDown={() => empezarLongPress(t)}
+        onPointerUp={cancelarLongPress}
+        onPointerLeave={cancelarLongPress}
+        onPointerCancel={cancelarLongPress}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <IonIcon icon={iconoTransaccion(t)}></IonIcon>
+        <IonLabel>{t.concepto}</IonLabel>
+        <IonText>{formatearMontoConSigno(t)}</IonText>
+      </IonItem>
+      <IonItemOptions side="end" onIonSwipe={() => eliminar(t.id)}>
+        <IonItemOption color="danger" expandable onClick={() => eliminar(t.id)}>
+          Eliminar
+        </IonItemOption>
+      </IonItemOptions>
+    </IonItemSliding>
+  );
 
   return (
     <IonPage>
@@ -104,9 +163,9 @@ const Movimientos: React.FC = () => {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   aria-hidden="true"
                 >
                   <path d="m3 17 6-6 4 4 8-8"></path>
@@ -148,156 +207,60 @@ const Movimientos: React.FC = () => {
           </IonTabButton>
         </IonTabBar>
 
-        {tabBarMovimientos === 'todos' && (
-          <div className="tab-todos">
-            <IonCard className="tab-card">
-              <IonCardHeader className="tab-card-header">
-                <IonText>Balance de Noviembre</IonText>
-              </IonCardHeader>
-              <IonCardContent className="tab-card-content">
-                <IonText>+RD$1,485.60</IonText>
-                <IonIcon icon={barChartOutline} size="large" color="light"></IonIcon>
-              </IonCardContent>
-            </IonCard>
+        {/* One layout for all three tabs; only the filter and card change */}
+        <div className={`tab-${tabBarMovimientos}`}>
+          <IonCard className="tab-card">
+            <IonCardHeader className="tab-card-header">
+              <IonText>{tarjeta.titulo}</IonText>
+            </IonCardHeader>
+            <IonCardContent className="tab-card-content">
+              <IonText>{tarjeta.valor}</IonText>
+              <IonIcon icon={barChartOutline} size="large" color="light"></IonIcon>
+            </IonCardContent>
+          </IonCard>
 
+          {cargando ? (
+            <div className="ion-text-center ion-padding">
+              <IonSpinner />
+            </div>
+          ) : transacciones.length === 0 ? (
+            <p className="ion-padding ion-text-center">No hay movimientos.</p>
+          ) : (
             <IonList>
-              <IonItemGroup>
-                <IonItemDivider>
-                  <IonLabel>Hoy</IonLabel>
-                </IonItemDivider>
-                <div
-                  className="item-long-press"
-                  onPointerDown={empezarLongPress}
-                  onPointerUp={cancelarLongPress}
-                  onPointerLeave={cancelarLongPress}
-                  onPointerCancel={cancelarLongPress}
-                  onContextMenu={(e) => e.preventDefault()}
-                >
-                  <IonItem>
-                    <IonIcon icon={cartOutline}></IonIcon>
-                    <IonLabel>Supermercado</IonLabel>
-                    <IonText>-RD$48.20</IonText>
-                  </IonItem>
-                </div>
-              </IonItemGroup>
+              {deHoy.length > 0 && (
+                <IonItemGroup>
+                  <IonItemDivider>
+                    <IonLabel>Hoy</IonLabel>
+                  </IonItemDivider>
+                  {deHoy.map(renderItem)}
+                </IonItemGroup>
+              )}
 
-              <IonItemGroup>
-                <IonItemDivider>
-                  <IonLabel>Anteriores</IonLabel>
-                </IonItemDivider>
-                <IonItemSliding>
-                  <IonItem>
-                    <IonIcon icon={walletOutline}></IonIcon>
-                    <IonLabel>Salario</IonLabel>
-                    <IonText>+RD$1,850.00</IonText>
-                  </IonItem>
-                  <IonItemOptions side="end">
-                    <IonItemOption color="danger" expandable>
-                      Eliminar
-                    </IonItemOption>
-                  </IonItemOptions>
-                </IonItemSliding>
-                <IonItemSliding>
-                  <IonItem>
-                    <IonIcon icon={homeOutline}></IonIcon>
-                    <IonLabel>Alquiler</IonLabel>
-                    <IonText>-RD$420.00</IonText>
-                  </IonItem>
-                  <IonItemOptions side="end">
-                    <IonItemOption color="danger" expandable>
-                      Eliminar
-                    </IonItemOption>
-                  </IonItemOptions>
-                </IonItemSliding>
-                <IonItemSliding>
-                  <IonItem>
-                    <IonIcon icon={globeOutline}></IonIcon>
-                    <IonLabel>Internet</IonLabel>
-                    <IonText>-RD$32.50</IonText>
-                  </IonItem>
-                  <IonItemOptions side="end">
-                    <IonItemOption color="danger" expandable>
-                      Eliminar
-                    </IonItemOption>
-                  </IonItemOptions>
-                </IonItemSliding>
-              </IonItemGroup>
+              {anteriores.length > 0 && (
+                <IonItemGroup>
+                  <IonItemDivider>
+                    <IonLabel>Anteriores</IonLabel>
+                  </IonItemDivider>
+                  {anteriores.map(renderItem)}
+                </IonItemGroup>
+              )}
             </IonList>
-          </div>
-        )}
-
-        {tabBarMovimientos === 'ingresos' && (
-          <div className="tab-ingresos">
-            <IonCard className="tab-card">
-              <IonCardHeader className="tab-card-header">
-                <IonText>Ingresos de Noviembre</IonText>
-              </IonCardHeader>
-              <IonCardContent className="tab-card-content">
-                <IonText>+RD$1,850.00</IonText>
-                <IonIcon icon={barChartOutline} size="large" color="light"></IonIcon>
-              </IonCardContent>
-            </IonCard>
-
-            <IonList>
-              <IonItemGroup>
-                <IonItemDivider>
-                  <IonLabel>Anteriores</IonLabel>
-                </IonItemDivider>
-                <IonItem>
-                  <IonIcon icon={walletOutline}></IonIcon>
-                  <IonLabel>Salario</IonLabel>
-                  <IonText>+RD$1,850.00</IonText>
-                </IonItem>
-              </IonItemGroup>
-            </IonList>
-          </div>
-        )}
-
-        {tabBarMovimientos === 'gastos' && (
-          <div className="tab-gastos">
-            <IonCard className="tab-card">
-              <IonCardHeader className="tab-card-header">
-                <IonText>Gastos de Noviembre</IonText>
-              </IonCardHeader>
-              <IonCardContent className="tab-card-content">
-                <IonText>+RD$500.70</IonText>
-                <IonIcon icon={barChartOutline} size="large" color="light"></IonIcon>
-              </IonCardContent>
-            </IonCard>
-
-            <IonList>
-              <IonItemGroup>
-                <IonItemDivider>
-                  <IonLabel>Hoy</IonLabel>
-                </IonItemDivider>
-                <IonItem>
-                  <IonIcon icon={cartOutline}></IonIcon>
-                  <IonLabel>Supermercado</IonLabel>
-                  <IonText>-RD$48.20</IonText>
-                </IonItem>
-              </IonItemGroup>
-
-              <IonItemGroup>
-                <IonItemDivider>
-                  <IonLabel>Anteriores</IonLabel>
-                </IonItemDivider>
-                <IonItem>
-                  <IonIcon icon={homeOutline}></IonIcon>
-                  <IonLabel>Alquiler</IonLabel>
-                  <IonText>-RD$420.00</IonText>
-                </IonItem>
-                <IonItem>
-                  <IonIcon icon={globeOutline}></IonIcon>
-                  <IonLabel>Internet</IonLabel>
-                  <IonText>-RD$32.50</IonText>
-                </IonItem>
-              </IonItemGroup>
-            </IonList>
-          </div>
-        )}
+          )}
+        </div>
 
         <IonFab slot="fixed" horizontal="end" vertical="bottom">
-          <IonFabButton>
+          <IonFabButton
+            onClick={() =>
+              menuAccion({
+                header: 'Nuevo movimiento',
+                buttons: [
+                  { text: 'Ingreso', handler: () => abrirFormulario('ingreso') },
+                  { text: 'Gasto', handler: () => abrirFormulario('gasto') },
+                  { text: 'Cancelar', role: 'cancel' },
+                ],
+              })
+            }
+          >
             <IonIcon icon={add}></IonIcon>
           </IonFabButton>
         </IonFab>

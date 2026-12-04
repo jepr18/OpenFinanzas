@@ -16,7 +16,7 @@ const ZoomableImage: React.FC<ZoomableImageProps> = ({
   const initialScale = useRef(1);
   const initialDistance = useRef(0);
 
-  const getDistance = (touches: TouchList) => {
+  const getDistance = (touches: React.TouchList) => {
     const dx = touches[0].clientX - touches[1].clientX;
     const dy = touches[0].clientY - touches[1].clientY;
 
