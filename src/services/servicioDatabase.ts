@@ -110,7 +110,6 @@ export const cerrarDatabase = async () => {
   db = null;
 };
 
-// Small key/value store (e.g. the last time we downloaded changes)
 export const leerMetadato = async (
   conexion: SQLiteDBConnection,
   clave: string

@@ -17,14 +17,10 @@ export interface ResultadoSync {
   recibidas: number;
 }
 
-// Drop the phone-only field before sending
 const paraServidor = ({ estado_sync: _omitido, ...resto }: Transaccion): TransaccionServidor => resto;
 
 let enCurso: Promise<ResultadoSync> | null = null;
 
-// 1. Upload pending local changes in batches (one request per batch, not per row)
-// 2. Download whatever changed on the server since the last download
-// Only one sync runs at a time; extra calls share the running one.
 export const sincronizar = (db: SQLiteDBConnection): Promise<ResultadoSync> => {
   if (!enCurso) {
     enCurso = ejecutarSincronizacion(db).finally(() => {
@@ -35,7 +31,7 @@ export const sincronizar = (db: SQLiteDBConnection): Promise<ResultadoSync> => {
 };
 
 const ejecutarSincronizacion = async (db: SQLiteDBConnection): Promise<ResultadoSync> => {
-  // --- Upload ---
+  // --- Subida ---
   const pendientes = await obtenerPendientes(db);
   let enviadas = 0;
 
@@ -43,13 +39,13 @@ const ejecutarSincronizacion = async (db: SQLiteDBConnection): Promise<Resultado
     const lote = pendientes.slice(i, i + TAMANO_LOTE);
     const respuesta = await enviarTransacciones(lote.map(paraServidor));
 
-    // Only mark as synced after the server confirms
+    // Se marca como sincronizado cuando el servidor responda
     const aceptadas = new Set(respuesta.sincronizadas);
     await marcarSincronizadas(db, lote.filter((t) => aceptadas.has(t.id)));
     enviadas += aceptadas.size;
   }
 
-  // --- Download ---
+  // --- Descarga ---
   const desde = await leerMetadato(db, CLAVE_ULTIMA_DESCARGA);
   const { data, serverTime } = await obtenerCambios(desde);
   await aplicarCambiosServidor(db, data);

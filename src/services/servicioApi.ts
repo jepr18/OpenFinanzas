@@ -1,10 +1,5 @@
 import { TransaccionServidor } from './servicioTransacciones';
 
-// Set in the project's .env file (restart `ionic serve` after changing it):
-//   VITE_API_URL=http://192.168.1.50:3000/api
-// - Browser on the same computer: http://localhost:3000/api
-// - Real phone (same Wi-Fi): http://<your computer's IP>:3000/api
-// - Android emulator: http://10.0.2.2:3000/api
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
 
 const TIEMPO_LIMITE_MS = 10_000;

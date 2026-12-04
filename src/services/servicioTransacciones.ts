@@ -21,7 +21,6 @@ export interface Transaccion {
   estado_sync: EstadoSync;
 }
 
-// Shape the API sends and receives (no estado_sync, which only exists on the phone)
 export type TransaccionServidor = Omit<Transaccion, 'estado_sync'>;
 
 export interface DatosTransaccion {
@@ -32,24 +31,22 @@ export interface DatosTransaccion {
   cuenta: string;
   referencia?: string | null;
   notas?: string | null;
-  fecha?: string; // defaults to now
+  fecha?: string; 
 }
 
 export interface Resumen {
-  ingresos: number; // cents
-  gastos: number; // cents
-  balance: number; // cents
+  ingresos: number; 
+  gastos: number; 
+  balance: number; 
 }
 
 export interface FiltroTransacciones {
   tipo?: TipoTransaccion;
-  desde?: string; // ISO, inclusive
-  hasta?: string; // ISO, exclusive
+  desde?: string; 
+  hasta?: string; 
   limite?: number;
 }
 
-// SQLite returns eliminado as 0/1
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const desdeFila = (fila: any): Transaccion => ({
   ...fila,
   eliminado: fila.eliminado === 1 || fila.eliminado === true,
@@ -132,7 +129,6 @@ export const actualizarTransaccion = async (
   );
 };
 
-// Soft delete: hidden from the app, but still sent to the server
 export const eliminarTransaccion = async (
   db: SQLiteDBConnection,
   id: string
@@ -219,9 +215,9 @@ export const obtenerResumen = async (
   return { ingresos, gastos, balance: ingresos - gastos };
 };
 
-// ---------- Used by the sync service ----------
+// ---------- Usado por el servicio de sync ----------
 
-// Includes soft-deleted rows, so deletions reach the server
+// Soft-delete
 export const obtenerPendientes = async (
   db: SQLiteDBConnection
 ): Promise<Transaccion[]> => {
@@ -233,8 +229,6 @@ export const obtenerPendientes = async (
   return (resultado.values ?? []).map(desdeFila);
 };
 
-// Only marks the exact version that was sent. If the user edited the row while
-// the request was in flight, modificado_en changed and it stays pending.
 export const marcarSincronizadas = async (
   db: SQLiteDBConnection,
   enviadas: Pick<Transaccion, 'id' | 'modificado_en'>[]
@@ -252,8 +246,7 @@ export const marcarSincronizadas = async (
   );
 };
 
-// Saves rows downloaded from the server. A server row wins if it is newer
-// than the local one; a local row with unsent, newer edits is kept.
+// Guarda datos nuevos recibidos del servidor y modifica en caso de conflicto
 export const aplicarCambiosServidor = async (
   db: SQLiteDBConnection,
   filas: TransaccionServidor[]

@@ -13,11 +13,11 @@ import { sincronizar as sincronizarServicio } from '../services/servicioSincroni
 
 interface DatabaseContextValue {
   db: SQLiteDBConnection;
-  /** Increases whenever local data changes; pages reload when it does. */
+  /** La version cambia cada vez que se refresca la app. */
   version: number;
-  /** Call after any local write: refreshes the screens and syncs in the background. */
+  /** Refresca la pantalla y escribe a la base de datos en el background. */
   notificarCambio: () => void;
-  /** Upload pending changes and download new ones. Never throws. */
+  /** Actualizar cambios */
   sincronizar: () => Promise<void>;
   sincronizando: boolean;
   enLinea: boolean;
@@ -44,7 +44,7 @@ export const DatabaseProvider: React.FC<{ db: SQLiteDBConnection; children: Reac
       setErrorSync(null);
       if (recibidas > 0) setVersion((v) => v + 1);
     } catch (error) {
-      // Data stays pending locally and is retried on the next sync
+      // La data se queda pending para intentar de nuevo en otro sync
       console.error('Sincronización fallida:', error);
       setErrorSync(error instanceof Error ? error.message : 'Error de sincronización');
     } finally {
@@ -57,7 +57,7 @@ export const DatabaseProvider: React.FC<{ db: SQLiteDBConnection; children: Reac
     void sincronizar();
   }, [sincronizar]);
 
-  // Sync on startup and every time the connection comes back
+  // Sync cuando se inicia la app y cada vez que se refresca
   useEffect(() => {
     let listener: Awaited<ReturnType<typeof Network.addListener>> | undefined;
     let activo = true;
@@ -101,8 +101,7 @@ export const useDatabase = () => {
 };
 
 /**
- * Runs a query against the local database and re-runs it whenever data changes
- * (local writes or a sync that downloaded something) or when `deps` change.
+ * Ejecuta un query en la base de datos local y se ejecuta nuevamente cuando la data cambia
  */
 export function useConsultaLocal<T>(
   consulta: (db: SQLiteDBConnection) => Promise<T>,
@@ -114,7 +113,7 @@ export function useConsultaLocal<T>(
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Keep the latest function without re-running on every render
+  // Mantiene la funcionalidad sin ejectuamiento constante
   const consultaRef = useRef(consulta);
   consultaRef.current = consulta;
 

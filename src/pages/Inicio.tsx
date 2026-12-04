@@ -47,7 +47,7 @@ const Inicio: React.FC = () => {
   const { sincronizar, enLinea } = useDatabase();
   const { abrir: abrirFormulario } = usarFormularioTransaccion();
 
-  // Re-run automatically when data changes (local save or sync)
+  // Ejecutar de nuevo cuando el estado de conexión cambia
   const { datos: resumen } = useConsultaLocal(
     (db) => obtenerResumen(db),
     { ingresos: 0, gastos: 0, balance: 0 }
@@ -57,7 +57,7 @@ const Inicio: React.FC = () => {
     []
   );
 
-  // Pull-to-refresh: sync with the server; the screen updates when it's done
+  // Pull-to-refresh: aincronizar con el servidor, la aplicación actualiza los componentes.
   async function actualizarPagina(event: RefresherCustomEvent) {
     await sincronizar();
     event.detail.complete();
@@ -71,6 +71,13 @@ const Inicio: React.FC = () => {
         duration={0}
         position="top"
         color="danger"
+      />
+      <IonToast
+        isOpen={enLinea}
+        message="Conexión recuperada. Sincronizando cambios..."
+        duration={500}
+        position="top"
+        color="success"
       />
       <IonHeader>
         <IonToolbar className="header-toolbar">
